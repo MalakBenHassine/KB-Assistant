@@ -32,6 +32,8 @@ spec:
       # No legacy {SERVICE}_PORT=tcp://... variables: SeaweedFS reads S3_PORT as
       # its -s3.port flag and crashes on it. Services are found through DNS.
       enableServiceLinks: false
+      # These pods never call the Kubernetes API.
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 999
@@ -59,8 +61,8 @@ spec:
             exec: { command: [pg_isready, -U, kb_owner, -d, kb] }
             periodSeconds: 5
           resources:
-            requests: { cpu: 100m, memory: 256Mi }
-            limits: { memory: 1Gi }
+            requests: { cpu: 100m, memory: 256Mi, ephemeral-storage: 64Mi }
+            limits: { memory: 1Gi, ephemeral-storage: 256Mi }
           volumeMounts:
             - { name: data, mountPath: /var/lib/postgresql/data }
             - { name: init, mountPath: /docker-entrypoint-initdb.d, readOnly: true }
@@ -105,6 +107,8 @@ spec:
       # No legacy {SERVICE}_PORT=tcp://... variables: SeaweedFS reads S3_PORT as
       # its -s3.port flag and crashes on it. Services are found through DNS.
       enableServiceLinks: false
+      # These pods never call the Kubernetes API.
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 999
@@ -127,8 +131,8 @@ spec:
             tcpSocket: { port: redis }
             periodSeconds: 5
           resources:
-            requests: { cpu: 50m, memory: 64Mi }
-            limits: { memory: 256Mi }
+            requests: { cpu: 50m, memory: 64Mi, ephemeral-storage: 64Mi }
+            limits: { memory: 256Mi, ephemeral-storage: 128Mi }
           volumeMounts:
             - { name: data, mountPath: /data }
   volumeClaimTemplates:
@@ -163,6 +167,8 @@ spec:
       # No legacy {SERVICE}_PORT=tcp://... variables: SeaweedFS reads S3_PORT as
       # its -s3.port flag and crashes on it. Services are found through DNS.
       enableServiceLinks: false
+      # These pods never call the Kubernetes API.
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -188,8 +194,8 @@ spec:
             tcpSocket: { port: s3 }
             periodSeconds: 5
           resources:
-            requests: { cpu: 50m, memory: 128Mi }
-            limits: { memory: 512Mi }
+            requests: { cpu: 50m, memory: 128Mi, ephemeral-storage: 64Mi }
+            limits: { memory: 512Mi, ephemeral-storage: 256Mi }
           volumeMounts:
             - { name: data, mountPath: /data }
             - { name: tmp, mountPath: /tmp }

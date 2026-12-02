@@ -17,7 +17,7 @@ echo "CSP with a per-response nonce on pages"
 curl -sf -D - -o /dev/null "${web}/login" | grep -qi "content-security-policy: .*'nonce-"
 
 echo "anonymous pages redirect to /login"
-[ "$(curl -s -o /dev/null -w '%{redirect_url}' "${web}/admin")" = "${web}/login?next=%2Fadmin" ]
+[[ "$(curl -s -o /dev/null -w '%{redirect_url}' "${web}/admin")" == "${web}/login?next=%2Fadmin" ]]
 
 echo "sign in: tokens land in HttpOnly cookies, not in the body"
 body=$(curl -sf -c "${jar}" "${web}/api/auth/login" "${json[@]}" \
@@ -26,8 +26,8 @@ body=$(curl -sf -c "${jar}" "${web}/api/auth/login" "${json[@]}" \
 grep -q 'HttpOnly' "${jar}" || grep -q '#HttpOnly_' "${jar}"
 
 echo "a state change from another origin is refused"
-[ "$(curl -s -o /dev/null -w '%{http_code}' -b "${jar}" "${web}/api/v1/conversations" \
-  -H 'content-type: application/json' -H 'Origin: https://evil.example' -d '{}')" = 403 ]
+[[ "$(curl -s -o /dev/null -w '%{http_code}' -b "${jar}" "${web}/api/v1/conversations" \
+  -H 'content-type: application/json' -H 'Origin: https://evil.example' -d '{}')" == 403 ]]
 
 echo "an answer streams through the BFF"
 conversation=$(curl -sf -b "${jar}" "${web}/api/v1/conversations" "${json[@]}" -d '{}' | jq -r .id)

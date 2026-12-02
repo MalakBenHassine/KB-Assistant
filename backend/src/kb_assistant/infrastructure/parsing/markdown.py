@@ -8,12 +8,17 @@ import re
 
 from kb_assistant.domain.documents import Block, BlockKind, ParsedDocument
 
-_ATX = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
+_ATX = re.compile(r"^(#{1,6})\s++(.*)$")
 _SETEXT = re.compile(r"^(=+|-+)\s*$")
 _FENCE = re.compile(r"^\s*(```|~~~)")
-_LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(.*)$")
+_LIST_ITEM = re.compile(r"^\s*+(?:[-*+]|\d++[.)])\s++(.*)$")
 _TABLE_ROW = re.compile(r"^\s*\|(.*)\|\s*$")
-_TABLE_SEPARATOR = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
+_TABLE_SEPARATOR = re.compile(r"^\s*+\|?\s*+:?-{3,}+:?\s*+(?:\|\s*+:?-{3,}+:?\s*+)*+\|?\s*$")
+
+
+def _atx_title(raw: str) -> str:
+    """Drop the optional closing sequence of `## Title ##` without a backtracking regex."""
+    return raw.rstrip().rstrip("#").rstrip()
 
 
 def _strip_front_matter(lines: list[str]) -> list[str]:
@@ -50,7 +55,8 @@ def parse_markdown(text: str) -> ParsedDocument:
             continue
         if match := _ATX.match(line):
             flush()
-            blocks.append(Block(BlockKind.HEADING, match.group(2), level=len(match.group(1))))
+            title, level = _atx_title(match.group(2)), len(match.group(1))
+            blocks.append(Block(BlockKind.HEADING, title, level=level))
             continue
         if _SETEXT.match(line) and len(paragraph) == 1:
             level = 1 if line.strip().startswith("=") else 2

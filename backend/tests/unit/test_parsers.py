@@ -47,6 +47,24 @@ def test_markdown_setext_headings_and_unclosed_fence() -> None:
     ]
 
 
+def test_markdown_atx_closing_hashes_are_dropped() -> None:
+    blocks = parse_markdown("## Leave policy ##\n\n### Notes   #\n\nbody").blocks
+    assert [(b.kind, b.text) for b in blocks if b.kind is BlockKind.HEADING] == [
+        (BlockKind.HEADING, "Leave policy"),
+        (BlockKind.HEADING, "Notes"),
+    ]
+
+
+def test_markdown_patterns_stay_linear_on_hostile_lines() -> None:
+    # Lines built to make backtracking regexes explode (Sonar python:S8786): the old
+    # heading pattern took ~37 s on a 3,000-character line like the first one.
+    hostile = "\n".join(
+        ["# a" + " " * 50_000 + "b", "1." + " " * 50_000 + "#", "|" + " -" * 25_000 + "!"]
+    )
+    blocks = parse_markdown(hostile).blocks
+    assert blocks
+
+
 def test_html_keeps_content_and_drops_chrome() -> None:
     blocks = parse_html(ONCALL_RUNBOOK_HTML).blocks
     text = " ".join(b.text for b in blocks)

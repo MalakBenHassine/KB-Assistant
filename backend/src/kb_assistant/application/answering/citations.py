@@ -17,7 +17,7 @@ from dataclasses import dataclass
 _MARKER = re.compile(r"\[(S\d{1,3})\]")
 # A sentence ends at . ! ? (plus any citation markers written after it) followed
 # by whitespace, or at a line break. Group 1 is what stays with the sentence.
-_BOUNDARY = re.compile(r"(?<=[.!?])((?:[ \t]*\[S\d{1,3}\])*)\s+|\n+")
+_BOUNDARY = re.compile(r"(?<=[.!?])((?:[ \t]*+\[S\d{1,3}\])*+)\s+|\n+")
 _ABBREVIATIONS = ("e.g.", "i.e.", "etc.", "vs.", "mr.", "mrs.", "dr.", "no.", "approx.")
 _SPACE_BEFORE_PUNCT = re.compile(r"\s+([.,;:!?])")
 _SPACES = re.compile(r"[ \t]{2,}")

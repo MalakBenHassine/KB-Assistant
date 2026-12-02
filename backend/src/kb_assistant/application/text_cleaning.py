@@ -14,9 +14,9 @@ from collections import Counter
 
 from kb_assistant.domain.documents import Block, ParsedDocument
 
-_INVISIBLE = re.compile("[­​-‏‪-‮⁠-⁤⁦-⁩﻿]")
+_INVISIBLE = re.compile("[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]")
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
-_PROMPT_DELIMITER = re.compile(r"<(\s*/?\s*)(document)\b", re.IGNORECASE)
+_PROMPT_DELIMITER = re.compile(r"<(\s*+/?\s*+)(document)\b", re.IGNORECASE)
 _SPACES = re.compile("[ \t\u00a0]+")
 _BLANK_LINES = re.compile(r"\n{3,}")
 _DIGITS = re.compile(r"\d+")
