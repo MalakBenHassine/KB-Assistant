@@ -36,7 +36,7 @@ jobs:
           SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
         run: |
           archive="gitleaks_${VERSION}_linux_x64.tar.gz"
-          curl -sSfL -o "${RUNNER_TEMP}/${archive}" \
+          curl --proto '=https' --tlsv1.2 -sSfL -o "${RUNNER_TEMP}/${archive}" \
             "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/${archive}"
           echo "${SHA256}  ${RUNNER_TEMP}/${archive}" | sha256sum --check --strict
           tar -xzf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}" gitleaks

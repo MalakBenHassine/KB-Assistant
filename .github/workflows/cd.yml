@@ -104,9 +104,11 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
-      - run: npx --yes "${VERCEL_CLI}" pull --yes --environment=production --token="${VERCEL_TOKEN}"
-      - run: npx --yes "${VERCEL_CLI}" build --prod --token="${VERCEL_TOKEN}"
+      - name: Install the pinned Vercel CLI (no lifecycle scripts)
+        run: npm install --global --ignore-scripts "${VERCEL_CLI}"
+      - run: vercel pull --yes --environment=production --token="${VERCEL_TOKEN}"
+      - run: vercel build --prod --token="${VERCEL_TOKEN}"
       - id: deploy
         run: |
-          url=$(npx --yes "${VERCEL_CLI}" deploy --prebuilt --prod --token="${VERCEL_TOKEN}")
+          url=$(vercel deploy --prebuilt --prod --token="${VERCEL_TOKEN}")
           echo "url=${url}" >> "${GITHUB_OUTPUT}"
