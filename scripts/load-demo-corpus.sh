@@ -8,7 +8,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-if [ -f .env ]; then
+if [[ -f .env ]]; then
   # shellcheck disable=SC1091
   source .env
 fi

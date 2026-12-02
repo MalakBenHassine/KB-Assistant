@@ -135,7 +135,8 @@ def test_chunks_are_numbered_across_sections() -> None:
 
 def test_output_is_deterministic() -> None:
     document = doc(*[para(words(13, f"p{n}_")) for n in range(15)])
-    assert chunker().chunk(document) == chunker().chunk(document)
+    first, second = chunker().chunk(document), chunker().chunk(document)
+    assert first == second
 
 
 def test_empty_document_has_no_chunks() -> None:

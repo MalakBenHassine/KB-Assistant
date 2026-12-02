@@ -75,7 +75,7 @@ jobs:
       - run: uv sync --frozen
       # Offline profile: deterministic and free. Gate limits: eval/gate.toml.
       - name: Run the evaluation set through the real pipeline and apply the gate
-        run: uv run pytest -m eval -q
+        run: uv run --frozen --no-sync pytest -m eval -q
         env:
           KB_EVAL_REPORT_DIR: ${{ runner.temp }}/eval-reports
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -101,11 +101,11 @@ jobs:
       - name: Install helm and kubeconform (checksums pinned)
         run: |
           mkdir -p "${RUNNER_TEMP}/bin"
-          curl -sSfL -o helm.tgz "https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz"
+          curl --proto '=https' --tlsv1.2 -sSfL -o helm.tgz "https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz"
           echo "${HELM_SHA256}  helm.tgz" | sha256sum -c -
           tar -xzf helm.tgz -C "${RUNNER_TEMP}" linux-amd64/helm
           mv "${RUNNER_TEMP}/linux-amd64/helm" "${RUNNER_TEMP}/bin/"
-          curl -sSfL -o kubeconform.tgz \
+          curl --proto '=https' --tlsv1.2 -sSfL -o kubeconform.tgz \
             "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz"
           echo "${KUBECONFORM_SHA256}  kubeconform.tgz" | sha256sum -c -
           tar -xzf kubeconform.tgz -C "${RUNNER_TEMP}/bin" kubeconform
