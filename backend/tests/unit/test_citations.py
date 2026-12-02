@@ -71,6 +71,15 @@ def test_list_items_on_separate_lines_are_separate_sentences() -> None:
     ]
 
 
+def test_sentence_boundaries_stay_linear_on_hostile_input() -> None:
+    # Guard for Sonar python:S8786: long runs of markers and spaces after a full
+    # stop must still be split in linear time.
+    buffer = SentenceBuffer()
+    released = buffer.feed("Done." + " [S1]" * 5_000 + " " * 50_000 + "Next")
+    assert len(released) == 1
+    assert released[0].startswith("Done.")
+
+
 def test_nothing_is_released_until_the_sentence_is_complete() -> None:
     buffer = SentenceBuffer()
     assert buffer.feed("Leave is 25 days [S1].") == []  # could still be followed by "[S2]"

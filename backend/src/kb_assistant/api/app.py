@@ -31,8 +31,11 @@ def create_app(settings: Settings | None = None, *, container: Container | None 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         await resolved.start()
-        yield
-        await resolved.aclose()
+        try:
+            yield
+        finally:
+            # Close connections even when the server stops on an error or a cancellation.
+            await resolved.aclose()
 
     docs = resolved.settings.expose_docs
     app = FastAPI(
