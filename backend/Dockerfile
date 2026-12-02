@@ -26,6 +26,10 @@ ENV TIKTOKEN_CACHE_DIR=/opt/tiktoken
 RUN /opt/venv/bin/python -c "import tiktoken; tiktoken.get_encoding('cl100k_base')"
 
 FROM ${PYTHON_IMAGE} AS runtime
+# Security fixes published after the base image was built (e.g. libzstd1, CVE-2026-124851).
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10001 app \
  && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
 COPY --from=build /opt/venv /opt/venv
