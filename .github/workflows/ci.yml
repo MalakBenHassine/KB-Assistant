@@ -34,18 +34,18 @@ jobs:
           cache-dependency-glob: backend/uv.lock
       - run: uv sync --frozen
       - name: Format
-        run: uv run ruff format --check .
+        run: uv run --frozen --no-sync ruff format --check .
       - name: Lint
-        run: uv run ruff check --output-format=github .
+        run: uv run --frozen --no-sync ruff check --output-format=github .
       - name: Types (mypy --strict)
-        run: uv run mypy
+        run: uv run --frozen --no-sync mypy
       - name: Architecture (import contracts)
-        run: uv run lint-imports
+        run: uv run --frozen --no-sync lint-imports
       - name: Tests (unit, integration, end-to-end; Postgres and Redis via testcontainers)
-        run: uv run pytest --cov --cov-report=xml --cov-report=term --junitxml=junit.xml
+        run: uv run --frozen --no-sync pytest --cov --cov-report=xml --cov-report=term --junitxml=junit.xml
       - name: Coverage gate on domain and application (>= 80 %)
         run: >-
-          uv run coverage report --fail-under=80
+          uv run --frozen --no-sync coverage report --fail-under=80
           --include="src/kb_assistant/domain/*,src/kb_assistant/application/*"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -128,7 +128,7 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run format:check
